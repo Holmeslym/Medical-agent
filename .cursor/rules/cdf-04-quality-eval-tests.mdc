@@ -1,0 +1,21 @@
+---
+description: 评测维度、测试与可复现交付物（eval / pytest）
+globs: eval/**/*,tests/**/*,**/test_*.py
+alwaysApply: false
+---
+
+# 评测与测试
+
+## Eval 对齐（合同 §5）
+
+- 覆盖维度至少包括：`flow_success`、`has_citations`、`hitl_triggered`、`pii_leak`、`out_of_scope`（见 `docs/合同_状态与接口.md`）。
+- 产出可复现工件：如 `eval/results_*.csv`、`eval/report.md`、关键 trace 截图说明（见 `docs/开发流程.md` §4.4）。
+
+## 单测
+
+- **优先**：`agent/state`、各 `rag` 模块函数、关键 Pydantic schema、路由响应形状（必填字段存在）。
+- 新增合同字段或闸门行为时，**同步**增加或更新测试/用例。
+
+## 回归
+
+- 合并前至少跑：核心 eval 子集 + pytest（项目约定命令写入 README 后以此为准）。

@@ -1,0 +1,20 @@
+---
+alwaysApply: true
+---
+# API 与 UI / Workers
+
+## FastAPI（`app/`）
+
+- 路由与 Schema 对齐 `docs/合同_状态与接口.md`：最小端点集（sessions、message、human_review、reports、audit 等）。
+- **所有**对外响应含：`request_id`、`session_id`、`state_version`、`updated_at`（合同另有字段的从合同）。
+- `POST .../message` 响应必须含：`assistant_message`、`citations`、`next_action`。
+- 实现 `Depends(get_current_principal)`：**多租户 `X-Tenant-ID`** + Bearer/API Key → 角色；`human_review` 仅 `doctor`/`admin`（口径见蓝图 §4.0.F）。
+
+## Streamlit（`ui/`）
+
+- 仅用 HTTP 客户端调后端；**不得** `import` 或直连 `agent.graph`。
+- 演示令牌与租户头与后端约定一致（`st.session_state` 存 token）。
+
+## Workers（`workers/`）
+
+- 提醒/异步任务：幂等与可观测；状态回写仍经 API 或编排入口，避免与 Checkpointer 叙事冲突。

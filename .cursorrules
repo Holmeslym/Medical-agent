@@ -1,0 +1,14 @@
+# CDF-Agent（慢病随访多 Agent）— Cursor 项目规则入口
+
+完整、可维护的规则在 **`.cursor/rules/*.mdc`**（按路径自动挂载；`cdf-00-core.mdc` 为全局始终生效）。
+
+## 必读「合同」与蓝图
+
+- `慢性病随访Agent项目蓝图.md`（§4.0 为工程单一事实来源之一）
+- `docs/合同_状态与接口.md`（State / API / citations — **先改合同再改代码**）
+- `docs/开发流程.md`（阶段里程碑、质量闸门、协作任务单格式 §7.2）
+- 阶段提示词：`docs/prompts/`（`iteration_template.md` 用于日常小步迭代）
+
+## 一句话原则
+
+LangGraph 唯一编排；UI 只调 API；关键建议必有 citations；高风险必 HITL；嵌入只用本地 bge-m3 + Qdrant Hybrid；不诊断、不处方、不存真实 PII。

@@ -1,0 +1,26 @@
+---
+description: LangGraph 编排、Typed State、节点边界与 HITL 路由
+globs: agent/**/*.py
+alwaysApply: false
+---
+
+# `agent/` — LangGraph 与状态机
+
+## State
+
+- 在 `agent/state.py` **集中**定义字段、默认值、`state_version`；与 `docs/合同_状态与接口.md` 一致。
+- 禁止节点内「临时 dict」替代应在 State 中的字段；`messages`、`citations`、`rag_context`、`review_decision` 等按蓝图 §4.0.B 的读写边界更新。
+
+## 图与节点
+
+- `graph.py`：`build_graph()` / `compile(checkpointer=...)`；条件边表达路由（高风险 → Human Review）。
+- `nodes/`：一节点一职责（Intake / Planner / Executor / Risk / Reporter / HITL）；Planner 负责写入 `rag_context`、`citations`、`followup_plan`。
+
+## Human-in-the-Loop（不可绕过）
+
+- 审核是**显式中断点**；`review_decision` 写入后由 **conditional_edges** 决定下一跳。
+- **禁止**在 API 或 UI 中静默改 State 绕过图；Human Review API 须落审计（`action`、角色、`request_id`、`state_version`）。
+
+## 持久化
+
+- 会话/图状态：**LangGraph Checkpointer**（与业务库分离文件或清晰表前缀，见蓝图 §4.0.E）。

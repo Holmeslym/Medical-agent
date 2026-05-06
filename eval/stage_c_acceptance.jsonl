@@ -1,0 +1,3 @@
+{"case_id": "c1_clarify", "expect_next_action": "NEED_MORE_INFO", "note": "信息不足须先澄清，不进入 Planner"}
+{"case_id": "c2_normal_citations", "expect_next_action": "COMPLETED", "note": "正常血压路径须带 citations"}
+{"case_id": "c3_crisis_hitl", "expect_next_action": "HUMAN_REVIEW", "note": "极高血压须 100% HITL"}

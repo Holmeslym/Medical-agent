@@ -1,0 +1,24 @@
+---
+alwaysApply: true
+---
+# `rag/` — RAG 与向量库
+
+## 模块边界
+
+- 管道分阶段：**rewrite → hybrid_retrieve → rerank → compress**；每阶段可单测、可替换，带日志埋点。
+- 对外接口形态与蓝图 §4.0.D 一致（函数/类名可随仓库调整，语义不变）。
+
+## 编码与检索（唯一真相）
+
+- **编码器**：本地 **`BAAI/bge-m3`**（如 FlagEmbedding），查询与 chunk **同一模型、同一参数**；同时产出 **dense + sparse（lexical_weights）**。
+- **禁止**：使用 OpenRouter 或其它服务做本项目的 chunk/query embedding。
+- **Qdrant**：命名稠密向量 + 稀疏向量；维度与稀疏映射以 **`rag/qdrant_schema.py`（或单一定义处）为准**，建库/upsert/query **禁止**硬编码不一致。
+
+## Payload 与引用
+
+- payload 必含：`doc_id`、`page`、`bbox`、`block_type`、`source_hash`、`parser_version`、`source`、`disease`（可选）等（见蓝图 §4.0.D）。
+- 建议血缘字段：`chunk_id`、`parent_ir_block_id`、`chunk_index`、`section_path`，便于 citations 回指与排错。
+
+## 输出到 State
+
+- 检索结果进入 `rag_context`；供 UI/报告使用的规范化列表写入 `citations`，字段满足 `docs/合同_状态与接口.md` §2。
